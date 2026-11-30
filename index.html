@@ -60,7 +60,7 @@ const kortti = k => `<a class="k" href="${esc(k.url)}" target="_blank" rel="noop
 <div class="av">Avaa ilmoitus ›</div></a>`;
 function piirra() {
   const L = D.kohteet.filter(k => suodin === 'kaikki' || (suodin === 'meri') === (k.vesi === 'meri'))
-    .sort((a, b) => (uusi(b) - uusi(a)) || (b.pisteet - a.pisteet));
+    .sort((a, b) => (uusi(b) - uusi(a)) || ((b.pisteet ?? 0) - (a.pisteet ?? 0)));
   document.getElementById('lista').innerHTML = L.length ? L.map(kortti).join('') : '<p class="tyhja">Tällä rajauksella ei ole kohteita.</p>';
 }
 for (const b of document.querySelectorAll('.bar button')) b.addEventListener('click', () => {
