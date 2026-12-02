@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-title" content="Mökkilista">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Mökkilista</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -45,6 +46,7 @@ a.k{display:block;text-decoration:none;color:inherit;background:var(--card);bord
 .av{margin-top:10px;color:var(--red);font-weight:600;font-size:15px}
 .tyhja{color:var(--mut);padding:24px 0}
 footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mut);font-size:14px}
+.lataa{display:block;margin-top:12px;font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -67,8 +69,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--m
 </div>
 </div>
 <main id="lista"></main>
-<footer id="paiv"></footer>
+<footer><span id="paiv"></span> <button type="button" id="lataa" class="lataa">Päivitä sivu</button></footer>
 <script>
+const uusiksi = () => location.replace(location.pathname + '?v=' + Date.now());
+document.getElementById('lataa').addEventListener('click', uusiksi);
+let piilossa = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) piilossa = Date.now(); else if (piilossa && Date.now() - piilossa > 300000) uusiksi(); });
+window.addEventListener('pageshow', e => { if (e.persisted) uusiksi(); });
 fetch('kohteet.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(D => {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n = v => Math.round(v).toLocaleString('fi-FI');
