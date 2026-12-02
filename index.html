@@ -76,8 +76,7 @@ const pvm = s => { const [y,m,d] = s.split('-'); return `${+d}.${+m}.${y}`; };
 const paiv = new Date(D.paivitetty);
 const uusi = k => (paiv - new Date(k.lisatty)) / 864e5 <= 7;
 let suodin = 'kaikki', jarjestys = 'uusin';
-try { const t = JSON.parse(localStorage.getItem('mokkilista') || '{}'); if (['kaikki','jarvi','meri'].includes(t.suodin)) suodin = t.suodin; if (['uusin','pisteet'].includes(t.jarjestys)) jarjestys = t.jarjestys; } catch (e) {}
-const muista = () => { try { localStorage.setItem('mokkilista', JSON.stringify({suodin, jarjestys})); } catch (e) {} };
+try { localStorage.removeItem('mokkilista'); } catch (e) {}
 const pist = k => k.pisteet == null ? -1 : k.pisteet;
 const kortti = k => `<a class="k" href="${esc(k.url)}" target="_blank" rel="noopener">
 <div class="top"><div><div class="os">${esc(k.osoite)}${uusi(k) ? '<span class="uusi">Uusi</span>' : ''}</div><div class="ku">${esc(k.kunta)}</div></div><div class="hi">${n(k.hinta)} €</div></div>
@@ -97,8 +96,8 @@ const merkitse = () => {
   for (const c of document.querySelectorAll('[data-f]')) c.setAttribute('aria-pressed', c.dataset.f === suodin);
   for (const c of document.querySelectorAll('[data-j]')) c.setAttribute('aria-pressed', c.dataset.j === jarjestys);
 };
-for (const b of document.querySelectorAll('[data-f]')) b.addEventListener('click', () => { suodin = b.dataset.f; merkitse(); muista(); piirra(); });
-for (const b of document.querySelectorAll('[data-j]')) b.addEventListener('click', () => { jarjestys = b.dataset.j; merkitse(); muista(); piirra(); });
+for (const b of document.querySelectorAll('[data-f]')) b.addEventListener('click', () => { suodin = b.dataset.f; merkitse(); piirra(); });
+for (const b of document.querySelectorAll('[data-j]')) b.addEventListener('click', () => { jarjestys = b.dataset.j; merkitse(); piirra(); });
 merkitse();
 piirra();
 }).catch(() => { document.getElementById('lista').innerHTML = '<p class="tyhja">Listaa ei saatu ladattua. Päivitä sivu hetken päästä.</p>'; });
