@@ -53,6 +53,10 @@ if len(sys.argv) > 1:
         D["kohteet"].append(k); vanhat.add(avain(k)); lisatyt.append(k["osoite"])
 
 pois = []
+# Lopen Loppijärvi ei kelpaa koskaan, vaikka kohde olisi tullut listalle muuta kautta
+for k in list(D["kohteet"]):
+    if "loppijärv" in str(k.get("vesi", "")).lower():
+        D["kohteet"].remove(k); pois.append(f'{k["osoite"]}, {k["kunta"]} (Loppijärvi)')
 for k in list(D["kohteet"]):
     if not voimassa(k["url"]):
         D["kohteet"].remove(k); pois.append(f'{k["osoite"]}, {k["kunta"]}')

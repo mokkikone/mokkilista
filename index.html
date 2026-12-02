@@ -21,11 +21,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 header{background:var(--lake);color:#fff;padding:22px max(5vw,16px) 0;position:relative}
 header h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
 header p{margin:6px 0 0;color:var(--sky);font-size:15px}
+header p.ohje{margin-top:2px;font-size:14px;opacity:.85}
 header svg{display:block;width:100%;height:46px;margin-top:14px}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:16px max(5vw,16px) 4px;max-width:1240px;margin:0 auto}
-.ryhma{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.otsake{color:var(--mut);font-size:14px;font-weight:600;margin-right:2px}
-.bar button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:16px max(5vw,16px) 4px;max-width:1240px;margin:0 auto}
+.ryhma{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+.vali{flex:none;width:1px;height:28px;background:var(--line);margin:0 4px}
+.bar button{font:600 clamp(13px,3.7vw,15px) Figtree,sans-serif;min-height:44px;padding:0 clamp(9px,2.9vw,18px);white-space:nowrap;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .bar button[aria-pressed=true]{background:var(--lake);border-color:var(--lake);color:#fff}
 .bar button:focus-visible,a.k:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 main{max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
@@ -50,6 +51,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--m
 <header>
 <h1>Mökkilista</h1>
 <p id="yht"></p>
+<p class="ohje">Rajaa kohteet vesistön mukaan ja järjestä ne uusin tai paras pistemäärä ensin.</p>
 <svg viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q40 10 80 22 T160 18 T240 24 T320 14 T400 22 V46 H0Z" fill="#1f5878"/><path d="M0 36 Q60 28 120 34 T240 32 T400 34 V46 H0Z" fill="var(--bg)"/><rect x="262" y="12" width="14" height="10" fill="#a8322d"/><path d="M259 13 L269 5 L279 13Z" fill="#7d2420"/></svg>
 </header>
 <div class="bar">
@@ -58,9 +60,9 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--m
 <button type="button" data-f="jarvi" aria-pressed="false">Järvi</button>
 <button type="button" data-f="meri" aria-pressed="false">Meri</button>
 </div>
+<span class="vali" aria-hidden="true"></span>
 <div class="ryhma" role="group" aria-label="Järjestä kohteet">
-<span class="otsake">Järjestys</span>
-<button type="button" data-j="uusin" aria-pressed="true">Uusimmat</button>
+<button type="button" data-j="uusin" aria-pressed="true">Uusin</button>
 <button type="button" data-j="pisteet" aria-pressed="false">Pisteet</button>
 </div>
 </div>
