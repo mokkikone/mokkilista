@@ -3,19 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mökkilista</title>
 <meta name="apple-mobile-web-app-title" content="Mökkilista">
+<title>Mökkilista</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+/* VOICE rauhallinen ja selkeä, kuin kesämökin vieraskirjan siisti sivu
+   IDEA järvikartan kohdeluettelo, jossa jokainen rivi on yksi ranta
+   PICTURE itse lista, ylhäällä kapea järvimaisema
+   COLOUR syvä järvensininen, koivunvalkoinen, punamullan punainen korostus
+   TYPE Figtree, neljä kokoa
+   LAYOUT yksi palsta puhelimelle, kaksi leveällä näytöllä */
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0c1d29);--card:light-dark(#ffffff,#132a3a);--ink:light-dark(#14222c,#e9eef0);--mut:light-dark(#566670,#9fb2bd);--lake:#0f3b57;--sky:#cfe3ea;--red:#a8322d;--line:light-dark(#dde4e3,#21394a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--lake);color:#fff;padding:22px max(5vw,16px) 0;position:relative}
 header h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
 header p{margin:6px 0 0;color:var(--sky);font-size:15px}
 header svg{display:block;width:100%;height:46px;margin-top:14px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;padding:16px max(5vw,16px) 4px;max-width:1240px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:16px max(5vw,16px) 4px;max-width:1240px;margin:0 auto}
+.ryhma{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.otsake{color:var(--mut);font-size:14px;font-weight:600;margin-right:2px}
 .bar button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .bar button[aria-pressed=true]{background:var(--lake);border-color:var(--lake);color:#fff}
 .bar button:focus-visible,a.k:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -29,6 +38,9 @@ a.k{display:block;text-decoration:none;color:inherit;background:var(--card);bord
 .tie{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px}
 .tie span{white-space:nowrap}
 .tie b{font-weight:600}
+.tie .pi{color:var(--lake);font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tie .pi{color:var(--sky)}}
+:root[data-theme=dark] .tie .pi{color:var(--sky)}
 .av{margin-top:10px;color:var(--red);font-weight:600;font-size:15px}
 .tyhja{color:var(--mut);padding:24px 0}
 footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mut);font-size:14px}
@@ -40,42 +52,54 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--m
 <p id="yht"></p>
 <svg viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q40 10 80 22 T160 18 T240 24 T320 14 T400 22 V46 H0Z" fill="#1f5878"/><path d="M0 36 Q60 28 120 34 T240 32 T400 34 V46 H0Z" fill="var(--bg)"/><rect x="262" y="12" width="14" height="10" fill="#a8322d"/><path d="M259 13 L269 5 L279 13Z" fill="#7d2420"/></svg>
 </header>
-<div class="bar" role="group" aria-label="Rajaa kohteet">
+<div class="bar">
+<div class="ryhma" role="group" aria-label="Rajaa kohteet">
 <button type="button" data-f="kaikki" aria-pressed="true">Kaikki</button>
 <button type="button" data-f="jarvi" aria-pressed="false">Järvi</button>
 <button type="button" data-f="meri" aria-pressed="false">Meri</button>
 </div>
-<main id="lista"><p class="tyhja">Ladataan…</p></main>
+<div class="ryhma" role="group" aria-label="Järjestä kohteet">
+<span class="otsake">Järjestys</span>
+<button type="button" data-j="uusin" aria-pressed="true">Uusimmat</button>
+<button type="button" data-j="pisteet" aria-pressed="false">Pisteet</button>
+</div>
+</div>
+<main id="lista"></main>
 <footer id="paiv"></footer>
 <script>
-{
+fetch('kohteet.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(D => {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n = v => Math.round(v).toLocaleString('fi-FI');
 const pvm = s => { const [y,m,d] = s.split('-'); return `${+d}.${+m}.${y}`; };
-let D, paiv, suodin = 'kaikki';
+const paiv = new Date(D.paivitetty);
 const uusi = k => (paiv - new Date(k.lisatty)) / 864e5 <= 7;
+let suodin = 'kaikki', jarjestys = 'uusin';
+try { const t = JSON.parse(localStorage.getItem('mokkilista') || '{}'); if (['kaikki','jarvi','meri'].includes(t.suodin)) suodin = t.suodin; if (['uusin','pisteet'].includes(t.jarjestys)) jarjestys = t.jarjestys; } catch (e) {}
+const muista = () => { try { localStorage.setItem('mokkilista', JSON.stringify({suodin, jarjestys})); } catch (e) {} };
+const pist = k => k.pisteet == null ? -1 : k.pisteet;
 const kortti = k => `<a class="k" href="${esc(k.url)}" target="_blank" rel="noopener">
 <div class="top"><div><div class="os">${esc(k.osoite)}${uusi(k) ? '<span class="uusi">Uusi</span>' : ''}</div><div class="ku">${esc(k.kunta)}</div></div><div class="hi">${n(k.hinta)} €</div></div>
-<div class="tie"><span><b>${k.vesi === 'meri' ? 'Meri' : esc(k.vesi)}</b>${k.ha ? ' ' + n(k.ha) + ' ha' : ''}</span><span>Tontti ${n(k.tontti)} m²</span>${k.ala ? `<span>Mökki ${n(k.ala)} m²</span>` : ''}</div>
+<div class="tie"><span class="pi">${k.pisteet == null ? 'Pisteet tulossa' : `<b>${k.pisteet.toLocaleString('fi-FI', {minimumFractionDigits: 1, maximumFractionDigits: 1})}</b> pistettä`}</span><span><b>${k.vesi === 'meri' ? 'Meri' : esc(k.vesi)}</b>${k.ha ? ' ' + n(k.ha) + ' ha' : ''}</span><span>Tontti ${n(k.tontti)} m²</span>${k.ala ? `<span>Mökki ${n(k.ala)} m²</span>` : ''}</div>
 <div class="av">Avaa ilmoitus ›</div></a>`;
 function piirra() {
   const L = D.kohteet.filter(k => suodin === 'kaikki' || (suodin === 'meri') === (k.vesi === 'meri'))
-    .sort((a, b) => (uusi(b) - uusi(a)) || ((b.pisteet ?? 0) - (a.pisteet ?? 0)));
+    .sort(jarjestys === 'pisteet'
+      ? (a, b) => (pist(b) - pist(a)) || String(b.lisatty).localeCompare(String(a.lisatty))
+      : (a, b) => String(b.lisatty).localeCompare(String(a.lisatty)) || (pist(b) - pist(a)));
   document.getElementById('lista').innerHTML = L.length ? L.map(kortti).join('') : '<p class="tyhja">Tällä rajauksella ei ole kohteita.</p>';
 }
-for (const b of document.querySelectorAll('.bar button')) b.addEventListener('click', () => {
-  suodin = b.dataset.f;
-  for (const c of document.querySelectorAll('.bar button')) c.setAttribute('aria-pressed', c === b);
-  if (D) piirra();
-});
-fetch('kohteet.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(d => {
-  D = d; paiv = new Date(D.paivitetty);
-  const u = D.kohteet.filter(uusi).length;
-  document.getElementById('yht').textContent = `${D.kohteet.length} kriteerit täyttävää kohdetta` + (u ? `, joista ${u} tullut myyntiin viimeisen viikon aikana` : '');
-  document.getElementById('paiv').textContent = `Päivitetty ${pvm(D.paivitetty)}. Lista päivittyy joka aamu, ja myydyt kohteet poistuvat siitä.`;
-  piirra();
-}).catch(() => { document.getElementById('lista').innerHTML = '<p class="tyhja">Listan lataus ei onnistunut. Yritä hetken päästä uudelleen.</p>'; });
-}
+const u = D.kohteet.filter(uusi).length;
+document.getElementById('yht').textContent = `${D.kohteet.length} kriteerit täyttävää kohdetta` + (u ? `, joista ${u} tullut myyntiin viimeisen viikon aikana` : '');
+document.getElementById('paiv').textContent = `Päivitetty ${pvm(D.paivitetty)}. Lista päivittyy joka aamu, ja myydyt kohteet poistuvat siitä.`;
+const merkitse = () => {
+  for (const c of document.querySelectorAll('[data-f]')) c.setAttribute('aria-pressed', c.dataset.f === suodin);
+  for (const c of document.querySelectorAll('[data-j]')) c.setAttribute('aria-pressed', c.dataset.j === jarjestys);
+};
+for (const b of document.querySelectorAll('[data-f]')) b.addEventListener('click', () => { suodin = b.dataset.f; merkitse(); muista(); piirra(); });
+for (const b of document.querySelectorAll('[data-j]')) b.addEventListener('click', () => { jarjestys = b.dataset.j; merkitse(); muista(); piirra(); });
+merkitse();
+piirra();
+}).catch(() => { document.getElementById('lista').innerHTML = '<p class="tyhja">Listaa ei saatu ladattua. Päivitä sivu hetken päästä.</p>'; });
 </script>
 </body>
 </html>
