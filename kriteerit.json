@@ -1,0 +1,11 @@
+{
+ "lahde": "Mökkien luokittelu koko alue 30.11.26 18.12.xlsx, Kriteerit-välilehti",
+ "painot": {"jarvi": 30, "tontti": 25, "rantaviiva": 10, "suunta": 15, "sauna": 10, "kunto": 10},
+ "puuttuva": 5,
+ "jarvi": {"alaraja": 50, "ylaraja": 500, "pisteet_alarajalla": 1, "askel": 0},
+ "tontti": {"alaraja": 3000, "ylaraja": 7500, "pisteet_alarajalla": 1, "askel": 500},
+ "rantaviiva": {"alaraja": 30, "ylaraja": 100, "pisteet_alarajalla": 1, "askel": 0},
+ "suunta": {"etelä": 10, "kaakko": 8, "lounas": 8, "itä": 6, "länsi": 6, "koillinen": 3, "luode": 3, "pohjoinen": 0},
+ "sauna": {"olemassa": 10, "rakennettavissa": 4},
+ "kunto": {"hyvä": 10, "tyydyttävä": 5, "välttävä": 0}
+}

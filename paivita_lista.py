@@ -5,8 +5,12 @@
 # Käyttö: python3 paivita_lista.py [uudet.json]
 # Uuden kohteen kentät: osoite, kunta, hinta, vesi ("meri" tai järven nimi), ha (järven koko tai null),
 # tontti (m²), ala (mökin asuinala m²), url. lisatty ja pisteet täydennetään tarvittaessa.
-import json, sys, time, datetime, urllib.request, urllib.error
+# Pisteitä varten kohteella voi olla myös rantaviiva (m), suunta, sauna ja kunto, ks. pisteet.py.
+# Puuttuva tieto saa saman puuttuvan tiedon pisteen kuin luokittelutaulukossa.
+import json, os, sys, time, datetime, urllib.request, urllib.error
 from zoneinfo import ZoneInfo
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pisteet import pisteet
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/129 Safari/537.36", "Accept-Language": "fi-FI,fi"}
 TANAAN = datetime.datetime.now(ZoneInfo("Europe/Helsinki")).date().isoformat()
@@ -44,7 +48,8 @@ if len(sys.argv) > 1:
         if avain(k) in vanhat:
             continue
         k.setdefault("lisatty", TANAAN)
-        k.setdefault("pisteet", None)
+        if k.get("pisteet") is None:
+            k["pisteet"] = round(pisteet(k), 1)
         D["kohteet"].append(k); vanhat.add(avain(k)); lisatyt.append(k["osoite"])
 
 pois = []
